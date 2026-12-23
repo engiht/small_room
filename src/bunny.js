@@ -1,4 +1,4 @@
-// 奶霜：原創角色。異色瞳、折一隻耳朵、藕紫色耳尖與尾巴，戴金框眼鏡的白貓。
+// 泡芙：原創角色。頭上長著小幼苗、有一雙豆豆眼、穿奶油黃吊帶褲的白兔。
 import * as THREE from 'three';
 import { mat, add, box, ball, tube } from './room.js';
 
@@ -9,15 +9,15 @@ const SPOTS = {
   read: { approach: [-1.75, -0.05], seat: [-2.8, 0.77, -0.8], yaw: Math.PI / 4 },
   tea: { approach: [-2.0, 1.25], seat: [-3.02, 0.5, 1.58], yaw: Math.PI / 4 },
   shelf: { approach: [-1.5, -2.45], seat: [-1.5, 0, -2.45], yaw: Math.PI * 0.86 },
-  nap: { approach: [1.05, -1.0], seat: [2.8, 1.0, -2.0], yaw: 0 },
+  nap: { approach: [1.05, -1.0], seat: [2.8, 1.17, -1.4], yaw: 0 },
   stretch: { approach: [0.7, 1], seat: [0.7, 0.04, 1], yaw: Math.PI / 4 },
 };
 const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export class Cat {
+export class Bunny {
   constructor(scene) {
     this.root = new THREE.Group();
-    this.root.name = 'cat';
+    this.root.name = 'bunny';
     this.root.scale.setScalar(1.15);
     scene.add(this.root);
     this.build();
@@ -36,91 +36,104 @@ export class Cat {
   }
 
   build() {
-    const fur = mat(0xffffff), cream = mat(0xfff3ea), tip = mat(0xb9a6cf), pink = mat(0xf7a8b8),
-      ink = mat(0x4a3346, { roughness: 0.35 }), rim = mat(0xd9a441, { roughness: 0.35, metalness: 0.2 }),
-      scarf = mat(0x7fae9a);
+    const fur = mat(0xffffff), pink = mat(0xf59aa9),
+      ink = mat(0x5a3a32, { roughness: 0.5 }), bean = mat(0x54342b, { roughness: 0.45 }), denim = mat(0xffcf6e), button = mat(0xe9768f), leaf = mat(0x7fb08a);
     this.tilt = new THREE.Group();
     this.root.add(this.tilt);
     this.body = new THREE.Group();
     this.tilt.add(this.body);
-    add(this.body, ball(0.4), fur, [0, 0.44, 0], [0, 0, 0], [1, 1.08, 0.88]);
-    add(this.body, ball(0.3), cream, [0, 0.4, 0.13], [0, 0, 0], [0.9, 1, 0.8]);
-    // 圍巾與小鈴鐺
-    add(this.body, new THREE.TorusGeometry(0.29, 0.08, 14, 40), scarf, [0, 0.77, 0.02], [Math.PI / 2, 0, 0]);
-    add(this.body, box(0.14, 0.3, 0.06, 0.03), scarf, [0.23, 0.62, 0.3], [-0.12, 0.45, 0.15]);
-    add(this.body, ball(0.06), rim, [0, 0.7, 0.37]);
-    // 蓬鬆的尾巴，末端是藕紫色
+    // 小小的身體
+    add(this.body, ball(0.29), fur, [0, 0.29, 0], [0, 0, 0], [1, 0.92, 0.9]);
+    add(this.body, ball(0.23), fur, [0, 0.46, 0], [0, 0, 0], [1, 1, 0.9]);
+    // 奶油黃吊帶褲
+    add(this.body, new THREE.SphereGeometry(0.303, 40, 24, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+      mat(0xffcf6e, { side: THREE.DoubleSide }), [0, 0.3, 0], [0, 0, 0], [1, 0.92, 0.91]);
+    add(this.body, new THREE.TorusGeometry(0.299, 0.017, 10, 56), denim, [0, 0.3, 0], [Math.PI / 2, 0, 0], [1.01, 0.92, 1]);
+    add(this.body, box(0.25, 0.18, 0.05, 0.024), denim, [0, 0.39, 0.245], [-0.28, 0, 0]);
+    add(this.body, box(0.12, 0.07, 0.02, 0.01), mat(0xf5b94e), [0, 0.38, 0.277], [-0.28, 0, 0]);
+    for (const s of [-1, 1]) {
+      add(this.body, new THREE.TorusGeometry(0.215, 0.02, 8, 32, Math.PI), denim, [s * 0.11, 0.43, 0], [0, Math.PI / 2, 0]);
+      add(this.body, ball(0.025), button, [s * 0.1, 0.455, 0.235], [0, 0, 0], [1, 1, 0.6]);
+    }
+    // 白色毛球尾巴
     this.tail = new THREE.Group();
-    this.tail.position.set(0.14, 0.24, -0.28);
-    [[0, 0, 0.1], [0.1, 0.03, 0.12], [0.2, 0.1, 0.135], [0.28, 0.21, 0.145], [0.31, 0.34, 0.14], [0.29, 0.46, 0.115], [0.25, 0.55, 0.075]]
-      .forEach(([x, y, r], i) => add(this.tail, ball(r), i > 4 ? tip : fur, [x, y, -0.04]));
+    this.tail.position.set(0, 0.26, -0.29);
+    add(this.tail, ball(0.085), fur);
+    for (let i = 0; i < 6; i++)
+      add(this.tail, ball(0.04), fur, [Math.cos(i * 1.05) * 0.06, Math.sin(i * 1.05) * 0.06, -0.03]);
     this.body.add(this.tail);
 
+    // 橫向橢圓的大頭；face() 把五官貼在橢圓表面
     this.head = new THREE.Group();
-    this.head.position.y = 0.8;
+    this.head.position.y = 0.58;
     this.body.add(this.head);
-    add(this.head, ball(0.48), fur, [0, 0.31, 0], [0, 0, 0], [1.1, 0.88, 0.92]);
-    add(this.head, ball(0.17), cream, [0, 0.16, 0.34], [0, 0, 0], [1.25, 0.72, 0.8]);
-    this.glasses = new THREE.Group();
-    this.head.add(this.glasses);
+    const [W, H, D] = [0.65, 0.45, 0.5], Y = 0.37;
+    add(this.head, new THREE.SphereGeometry(1, 56, 40), fur, [0, Y, 0], [0, 0, 0], [W, H, D]);
+    const face = (x, y, out = 0) => {
+      const z = D * Math.sqrt(1 - (x / W) ** 2 - (y / H) ** 2);
+      const n = new THREE.Vector3(x / W ** 2, y / H ** 2, z / D ** 2).normalize();
+      const g = new THREE.Group();
+      g.position.set(x, Y + y, z).addScaledVector(n, out);
+      g.rotation.set(-Math.asin(n.y), Math.atan2(n.x, n.z), 0, 'YXZ');
+      this.head.add(g);
+      return g;
+    };
     this.eyes = [];
     for (const s of [-1, 1]) {
-      // 臉頰的蓬毛
-      for (const [y, r] of [[0.2, -0.25], [0.1, -0.6]])
-        add(this.head, new THREE.ConeGeometry(0.075, 0.2, 16), fur, [s * 0.5, y, 0.05], [0, 0, s * (r - Math.PI / 2)]);
-      // 異色瞳：一藍一琥珀
+      add(face(s * 0.4, -0.1), ball(0.08), mat(0xffcdd3), [0, 0, 0], [0, 0, 0], [1.2, 0.7, 0.16]).castShadow = false;
+      // 豆豆眼：深暖棕色，帶一點小反光
+      const socket = face(s * 0.19, 0.02);
       const eye = new THREE.Group();
-      eye.position.set(s * 0.2, 0.33, 0.395);
-      eye.rotation.y = s * 0.3;
-      add(eye, ball(0.092), ink, [0, 0, 0], [0, 0, 0], [1, 1.12, 0.45]);
-      add(eye, ball(0.078), mat(s < 0 ? 0x6fb4dc : 0xeaa94a, { roughness: 0.4 }), [0, -0.004, 0.012], [0, 0, 0], [1, 1.1, 0.45]);
-      add(eye, ball(0.043), ink, [0, 0, 0.034], [0, 0, 0], [0.85, 1.3, 0.4]);
-      add(eye, ball(0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }), [0.03, 0.04, 0.047]);
-      this.head.add(eye);
+      add(eye, ball(0.05), bean, [0, 0, 0], [0, 0, 0], [1, 1.15, 0.45]).castShadow = false;
+      add(eye, ball(0.014), new THREE.MeshBasicMaterial({ color: 0xffffff }), [0.016, 0.022, 0.019]).castShadow = false;
+      socket.add(eye);
       this.eyes.push(eye);
-      add(this.glasses, new THREE.TorusGeometry(0.155, 0.013, 10, 40), rim, [s * 0.2, 0.32, 0.47], [0, s * 0.2, 0]);
-      for (const y of [0, 0.06])
-        add(this.head, tube(0.005, 0.005, 0.2, 6), tip, [s * 0.44, 0.13 + y, 0.32], [0, s * 0.5, Math.PI / 2 + s * (y * 4 - 0.12)]);
     }
-    add(this.glasses, tube(0.011, 0.011, 0.1, 10), rim, [0, 0.35, 0.49], [0, 0, Math.PI / 2]);
-    add(this.head, ball(0.036), pink, [0, 0.21, 0.475], [0, 0, 0], [1.25, 0.8, 0.6]);
+    add(face(0, -0.06), ball(0.032), pink, [0, 0, 0.008], [0, 0, 0], [1.3, 0.85, 0.7]);
+    const mouth = face(0, -0.115, 0.004);
     for (const s of [-1, 1])
-      add(this.head, new THREE.TorusGeometry(0.035, 0.008, 8, 20, Math.PI), ink, [s * 0.035, 0.165, 0.475], [0.15, 0, Math.PI]);
-    // 左耳豎起、右耳折下，耳尖藕紫色
-    const ear = (s, folded) => {
-      const e = new THREE.Group();
-      e.position.set(s * 0.32, 0.6, 0);
-      e.rotation.z = -s * 0.38;
-      add(e, new THREE.CylinderGeometry(0.075, 0.19, 0.2, 28), fur, [0, 0.07, 0], [0, 0, 0], [1, 1, 0.6]);
-      if (folded) add(e, new THREE.ConeGeometry(0.14, 0.22, 28), tip, [0, 0.1, 0.13], [2.5, 0, 0], [1, 1, 0.45]);
-      else {
-        add(e, new THREE.ConeGeometry(0.077, 0.15, 28), tip, [0, 0.245, 0], [0, 0, 0], [1, 1, 0.6]);
-        add(e, new THREE.ConeGeometry(0.095, 0.2, 24), pink, [0, 0.08, 0.075], [-0.25, 0, 0], [1, 1, 0.4]);
+      add(mouth, new THREE.TorusGeometry(0.042, 0.009, 8, 20, Math.PI * 0.85), ink, [s * 0.042, 0, 0], [0, 0, Math.PI * (s < 0 ? 1 : 1.15)]);
+    // 頭上的小幼苗
+    add(this.head, tube(0.011, 0.014, 0.11, 8), leaf, [0, Y + H + 0.03, 0]);
+    for (const s of [-1, 1]) add(this.head, ball(0.065), leaf, [s * 0.06, Y + H + 0.09, 0], [0, 0, s * 0.45], [1.1, 0.5, 0.4]);
+
+    // 全白的長耳朵：一隻直立、一隻中途折下
+    this.ears = [-1, 1].map((s) => {
+      const ear = new THREE.Group();
+      ear.position.set(s * 0.27, 0.7, -0.03);
+      this.head.add(ear);
+      const seg = (parent, len) =>
+        add(parent, new THREE.CapsuleGeometry(0.105, len, 8, 24), fur, [0, len / 2, 0], [0, 0, 0], [1, 1, 0.6]);
+      seg(ear, s > 0 ? 0.3 : 0.5);
+      if (s > 0) {
+        const end = new THREE.Group();
+        end.position.y = 0.3;
+        end.rotation.set(0.3, 0, -2.0);
+        ear.add(end);
+        seg(end, 0.22);
       }
-      this.head.add(e);
-    };
-    ear(-1, false);
-    ear(1, true);
+      return ear;
+    });
 
     this.arms = [-1, 1].map((s) => {
       const arm = new THREE.Group();
-      arm.position.set(s * 0.33, 0.64, 0.06);
-      add(arm, new THREE.CapsuleGeometry(0.088, 0.24, 8, 18), fur, [s * 0.02, -0.17, 0]);
-      add(arm, ball(0.095), tip, [s * 0.02, -0.33, 0]);
+      arm.position.set(s * 0.22, 0.48, 0.05);
+      add(arm, new THREE.CapsuleGeometry(0.066, 0.16, 8, 18), fur, [s * 0.04, -0.11, 0.01]);
       this.body.add(arm);
       return arm;
     });
     this.feet = [-1, 1].map((s) => {
       const f = new THREE.Group();
-      f.position.set(s * 0.18, 0.05, 0.12);
-      add(f, ball(0.125), fur, [0, 0.04, 0.1], [0, 0, 0], [0.95, 0.75, 1.3]);
+      f.position.set(s * 0.13, 0.05, 0.08);
+      add(f, ball(0.09), fur, [0, 0.02, 0.08], [0, s * 0.18, 0], [0.92, 0.75, 1.5]);
       this.tilt.add(f);
       return f;
     });
 
     // 攤開的書：原點是書脊，頁面朝向角色
     this.book = new THREE.Group();
-    this.book.position.set(0, 0.42, 0.62);
+    this.book.position.set(0, 0.3, 0.5);
+    this.book.scale.setScalar(0.82);
     this.book.rotation.x = -0.95;
     const paper = mat(0xfffbf3, { side: THREE.DoubleSide });
     for (const s of [-1, 1]) {
@@ -138,7 +151,8 @@ export class Cat {
     this.body.add(this.book);
 
     this.cup = new THREE.Group();
-    this.cup.position.set(0, 0.52, 0.56);
+    this.cup.position.set(0, 0.36, 0.4);
+    this.cup.scale.setScalar(0.85);
     add(this.cup, tube(0.12, 0.09, 0.17), mat(0xffffff), [0, 0, 0]);
     add(this.cup, tube(0.1, 0.1, 0.01), mat(0xb5714b), [0, 0.085, 0]);
     this.steam = [0, 1, 2].map(() => {
@@ -227,7 +241,7 @@ export class Cat {
       Object.assign(g, { lid: 0.1, hz: 0.12 + breathe * 0.02 });
     } else if (act === 'stretch') {
       const s = Math.sin(t * 1.5);
-      Object.assign(g, { lz: 1.9 + s * 0.35, rz: 1.9 + s * 0.35, lean: Math.sin(t * 0.75) * 0.22, hx: -0.15, lid: s > 0.4 ? 0.12 : 1 });
+      Object.assign(g, { lz: 1.4 + s * 0.25, rz: 1.4 + s * 0.25, lean: Math.sin(t * 0.75) * 0.22, hx: -0.15, lid: s > 0.4 ? 0.12 : 1 });
     } else if (walking) {
       Object.assign(g, { lz: 0.35, rz: 0.35 });
     }
@@ -249,18 +263,22 @@ export class Cat {
     this.feet.forEach((f, i) => {
       const s = i ? -swing : swing;
       f.position.y = 0.05 + Math.max(0, s) * 0.1;
-      f.position.z = 0.12 + s * 0.08;
+      f.position.z = 0.08 + s * 0.08;
     });
     this.head.rotation.set(p.hx, p.hy, p.hz);
     this.arms[0].rotation.set(p.lx, 0, -p.lz);
     this.arms[1].rotation.set(p.rx, 0, p.rz);
-    this.tail.rotation.set(0, Math.sin(t * 1.1) * 0.16, Math.sin(t * 1.6) * 0.1);
+    this.tail.scale.setScalar(1 + Math.max(0, Math.sin(t * 5)) * 0.06);
+    // 耳朵跟著動作晃，開心時會拍動
+    const flop = this.joy && act !== 'nap' ? Math.sin(t * 20) * 0.3 : Math.sin(t * 1.3) * 0.05 + Math.abs(swing) * 0.12 * bob;
+    this.ears[0].rotation.set(-0.08 - Math.abs(swing) * 0.12, 0, 0.14 + flop);
+    this.ears[1].rotation.set(-0.05, 0, -0.2 - flop);
     this.eyes.forEach((e) => {
       e.scale.y = Math.max(0.1, p.lid);
-      e.children.forEach((c, i) => { if (i) c.visible = p.lid > 0.3; }); // 閉眼時只留一條深色弧線
+      const open = p.lid > 0.3;
+      e.children.forEach((c, i) => { if (i) c.visible = open; });
     });
 
-    this.glasses.visible = act !== 'nap'; // 睡覺時拿下眼鏡
     this.book.visible = act === 'read';
     this.cup.visible = act === 'tea';
     if (act === 'read') {
@@ -270,7 +288,8 @@ export class Cat {
       this.page.rotation.y = 0.2 + this.flip * (Math.PI - 0.4);
     }
     if (act === 'tea') {
-      this.cup.position.y = 0.52 + p.up * 0.26;
+      this.cup.position.y = 0.36 + p.up * 0.28;
+      this.cup.position.z = 0.4 + p.up * 0.22;
       this.cup.rotation.x = -p.up * 0.35;
       this.steam.forEach((s, i) => {
         const k = (t * 0.4 + i / 3) % 1;

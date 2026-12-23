@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createRoom } from './room.js';
-import { Cat } from './cat.js';
+import { Bunny } from './bunny.js';
 import { setSound, getSound, unlock, chime } from './sound.js';
 import { state, save, remaining, readSeconds, startFocus, togglePause, stop, tick } from './timer.js';
 
@@ -35,7 +35,7 @@ sun.shadow.radius = 5;
 scene.add(ambient, sun);
 
 const room = createRoom(scene);
-const cat = new Cat(scene);
+const bunny = new Bunny(scene);
 
 /* ---------- 光線 ---------- */
 const LIGHTS = {
@@ -72,7 +72,7 @@ const LINES = {
   shelf: ['下一本要讀哪本呢？', '找到想看的了嗎？'],
   nap: ['呼……再五分鐘……', '（睡得很熟）'],
   stretch: ['一起伸個懶腰！', '肩膀放鬆，深呼吸。'],
-  walk: ['喵，我走過去。'],
+  walk: ['蹦、蹦、蹦，我過去囉。'],
 };
 let bubbleUntil = 0;
 function say(text, seconds = 3.6) {
@@ -85,7 +85,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /* ---------- 活動 ---------- */
 let auto = true, nextMove = 30;
 function go(name, byUser) {
-  cat.go(name);
+  bunny.go(name);
   if (byUser) {
     auto = false;
     // 專注時離開座位只是短暫休息，之後會自己回來讀書
@@ -98,16 +98,16 @@ function resumeAuto() {
   nextMove = 0;
 }
 function updateRoutine(dt) {
-  if (cat.moving) return;
+  if (bunny.moving) return;
   nextMove -= dt;
   if (nextMove > 0) return;
   if (state.phase === 'focus') {
-    if (!state.left && cat.target !== 'read') go('read');
+    if (!state.left && bunny.target !== 'read') go('read');
     nextMove = 10;
   } else if (auto) {
-    const rest = ['tea', 'stretch', 'shelf', 'nap'].filter((n) => n !== cat.target);
-    go(cat.target === 'read' || (state.phase === 'break' && cat.target !== 'stretch') ? pick(rest) : 'read');
-    nextMove = cat.target === 'read' ? 40 : 22;
+    const rest = ['tea', 'stretch', 'shelf', 'nap'].filter((n) => n !== bunny.target);
+    go(bunny.target === 'read' || (state.phase === 'break' && bunny.target !== 'stretch') ? pick(rest) : 'read');
+    nextMove = bunny.target === 'read' ? 40 : 22;
   }
 }
 
@@ -125,12 +125,12 @@ function render() {
   set('stop', phase === 'break' ? '結束休息' : '結束');
   $('lengths').hidden = !idle;
   set('today', `今天讀了 ${Math.floor(readSeconds() / 60)} 分鐘`);
-  document.title = idle ? '奶霜的陪讀小屋' : `${clock} ${phase === 'focus' ? '看書' : '休息'}｜奶霜的陪讀小屋`;
+  document.title = idle ? '泡芙的陪讀小屋' : `${clock} ${phase === 'focus' ? '看書' : '休息'}｜泡芙的陪讀小屋`;
   document.documentElement.dataset.light = state.light;
   set('light', `燈光：${LIGHTS[state.light].name}`);
   set('sound', `聲音：${SOUNDS[getSound()]}`);
   document.querySelectorAll('[data-act]').forEach((b) =>
-    b.setAttribute('aria-pressed', b.dataset.act === 'auto' ? auto : !auto && b.dataset.act === cat.target));
+    b.setAttribute('aria-pressed', b.dataset.act === 'auto' ? auto : !auto && b.dataset.act === bunny.target));
 }
 
 const cycle = (keys, now) => keys[(keys.indexOf(now) + 1) % keys.length];
@@ -150,7 +150,7 @@ $('main').onclick = () => {
 $('stop').onclick = () => {
   const wasFocus = state.phase === 'focus';
   stop();
-  if (wasFocus) { cat.cheer(); say('辛苦了，今天也有讀到書。'); }
+  if (wasFocus) { bunny.cheer(); say('辛苦了，今天也有讀到書。'); }
   resumeAuto();
   nextMove = 12;
   render();
@@ -169,7 +169,7 @@ document.querySelectorAll('[data-act]').forEach((b) => {
 
 /* ---------- 點選家具與角色 ---------- */
 const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
-const ACTIONS = new Set(['cat', 'read', 'tea', 'shelf', 'nap', 'stretch', 'light', 'sound']);
+const ACTIONS = new Set(['bunny', 'read', 'tea', 'shelf', 'nap', 'stretch', 'light', 'sound']);
 let bounce = null;
 function hit(e) {
   const r = renderer.domElement.getBoundingClientRect();
@@ -187,9 +187,9 @@ canvas.addEventListener('pointerup', (e) => {
   down = null;
   const o = hit(e);
   if (!o) return;
-  if (o.name === 'cat') {
-    cat.cheer();
-    say(pick(LINES[cat.moving ? 'walk' : cat.spot]));
+  if (o.name === 'bunny') {
+    bunny.cheer();
+    say(pick(LINES[bunny.moving ? 'walk' : bunny.spot]));
     return;
   }
   bounce = { o, t: 0 };
@@ -230,16 +230,16 @@ function update(dt, now) {
   const done = tick();
   if (done) {
     chime();
-    cat.cheer();
+    bunny.cheer();
     if (done === 'focus') { auto = true; nextMove = 1.5; say('時間到！起來動一動吧。', 8); } else say('休息好了，要再讀一會兒嗎？', 8);
     render();
   }
   if ((second += dt) > 0.25) { second = 0; render(); }
   updateRoutine(dt);
-  cat.update(dt, calm.matches);
+  bunny.update(dt, calm.matches);
   updateLight(dt);
 
-  room.bump.scale.y = damp(room.bump.scale.y, 0.01 + cat.lie * 0.78, 6, dt);
+  room.bump.scale.y = damp(room.bump.scale.y, 0.01 + bunny.lie * 0.82, 6, dt);
   const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60;
   room.hands[0].rotation.z = -((d.getHours() % 12) + m / 60) * Math.PI / 6;
   room.hands[1].rotation.z = -m * Math.PI / 30;
@@ -262,7 +262,7 @@ function update(dt, now) {
   }
   controls.update();
 
-  cat.head.getWorldPosition(spot).y += 0.85;
+  bunny.head.getWorldPosition(spot).y += 1.45;
   spot.project(camera);
   // project 已包含 view offset，可直接換算成畫面座標
   const x = Math.max(110, Math.min(innerWidth - 110, (spot.x + 1) / 2 * innerWidth));
@@ -288,4 +288,4 @@ document.fonts?.ready.then(layout);
 new ResizeObserver(layout).observe($('panel'));
 document.body.classList.add('ready');
 requestAnimationFrame(frame);
-window.smallRoom = { cat, go, update, renderer, scene, camera, state };
+window.smallRoom = { bunny, go, update, renderer, scene, camera, state };
